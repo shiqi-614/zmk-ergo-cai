@@ -1,0 +1,58 @@
+/*
+ * The OLED screen module (ErgoCai.modules oled/2.23inch): an X223-2832ALBCG02-C24 panel, 128 x 32, on its SSD1305
+ * over 4-wire SPI. The module's boost (TLV61046A) makes the panel's VCC, 12 V, while RES# is high. Zephyr's
+ * ssd1306 driver runs it as solomon,ssd1309fb, which sends the SSD1305's commands and leaves out the SSD1306's
+ * charge pump and IREF; the settings are the panel's datasheet's (COM pins alternative, precharge 0xC2,
+ * multiplex 1/32) turned half a turn, as the module lies on the board, its FFC end toward the board's top edge:
+ * no segment remap, so columns from 0 (from 4 with the datasheet's remap), and COM scan not reversed. Alone it
+ * shows ZMK's built-in status screen; with the e-paper module's shield and screen_detect, the e-paper's screen
+ * in its smallest layout. oled_panel is the label screen_detect knows the OLED by, whichever OLED shield is in
+ * the build. The pins below are placeholders: kbplacer sets them in config/<half>.overlay
+ * (screen/screen-socket.pins.yaml).
+ */
+
+/* user config can test #ifdef SHIELD_OLED_SSD1305 */
+#define SHIELD_OLED_SSD1305
+
+/ {
+    chosen {
+        zephyr,display = &oled_ssd1305;
+    };
+};
+
+oled_spi: &spi2 {
+    status = "okay";
+    cs-gpios = <&gpio0 8 GPIO_ACTIVE_LOW>;
+
+    oled_panel: oled_ssd1305: ssd1305@0 {
+        compatible = "solomon,ssd1309fb";
+        reg = <0>;
+        spi-max-frequency = <8000000>;
+        data_cmd-gpios = <&gpio0 0 GPIO_ACTIVE_HIGH>; /* so spelled in the ssd1309fb binding */
+        reset-gpios = <&gpio0 1 GPIO_ACTIVE_LOW>;
+        width = <128>;
+        height = <32>;
+        segment-offset = <0>;
+        page-offset = <0>;
+        display-offset = <0>;
+        multiplex-ratio = <31>;
+        prechargep = <0xC2>;
+    };
+};
+
+&pinctrl {
+    spi2_default: spi2_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 9)>,
+                    <NRF_PSEL(SPIM_MOSI, 0, 10)>;
+        };
+    };
+
+    spi2_sleep: spi2_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 9)>,
+                    <NRF_PSEL(SPIM_MOSI, 0, 10)>;
+            low-power-enable;
+        };
+    };
+};

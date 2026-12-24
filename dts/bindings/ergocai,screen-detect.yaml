@@ -1,0 +1,32 @@
+description: |
+  The screen socket's display: the panel of the module that the socket's BUSY line, read after a reset on RST,
+  finds at boot, one of displays, which it starts and passes everything a display does on to
+  (src/screen_detect.c). The panels are zephyr,deferred-init. width and height are the largest panel's, for LVGL's
+  buffers.
+
+compatible: "ergocai,screen-detect"
+
+include: display-controller.yaml
+
+properties:
+  displays:
+    type: phandles
+    required: true
+    description: |
+      The panels, by BUSY after the reset: first the one of the module that drives it low (the e-paper, idle again),
+      then the one of the module that holds it high (to the supply). Open, it is no module.
+
+  reset-gpios:
+    type: phandle-array
+    required: true
+    description: The modules' reset line (the panels' reset-gpios), pulsed once before BUSY is read.
+
+  busy-gpios:
+    type: phandle-array
+    required: true
+    description: The e-paper's BUSY line, read with the pull-up until it goes low and then with the pull-down.
+
+  busy-timeout-ms:
+    type: int
+    default: 200
+    description: How long after the reset BUSY may stay high before the module is not the e-paper.

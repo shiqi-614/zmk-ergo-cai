@@ -1,0 +1,36 @@
+/*
+ * One firmware for the screen socket (ErgoCai.modules screen/screen-socket) whichever screen module sits in it, the
+ * e-paper or the OLED: build the half with both screens' shields and this one after them
+ * (... epaper_gdey0213b74 oled_ssd1305 screen_detect; oled_ssd1315 instead for the 0.96inch module: the OLED is
+ * oled_panel in either). Both panels wait here (zephyr,deferred-init). The display
+ * LVGL and ZMK draw on is screen_detect (src/screen_detect.c): at boot it resets the module and reads BUSY, which
+ * the e-paper drives low and the OLED holds high, starts that panel and passes everything on to it. Its width and
+ * height are the larger panel's, for LVGL's buffers; the e-paper's screen lays itself out for the panel found.
+ * reset-gpios and busy-gpios are placeholders, the panels' own: kbplacer sets them in config/<half>.overlay.
+ */
+
+/* user config can test #ifdef SHIELD_SCREEN_DETECT */
+#define SHIELD_SCREEN_DETECT
+
+/ {
+    chosen {
+        zephyr,display = &screen_detect;
+    };
+
+    screen_detect: screen_detect {
+        compatible = "ergocai,screen-detect";
+        displays = <&ssd16xx_waveshare_epaper_gdey0213b74 &oled_panel>;
+        reset-gpios = <&gpio0 1 GPIO_ACTIVE_LOW>;
+        busy-gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
+        width = <250>;
+        height = <122>;
+    };
+};
+
+&ssd16xx_waveshare_epaper_gdey0213b74 {
+    zephyr,deferred-init;
+};
+
+&oled_panel {
+    zephyr,deferred-init;
+};

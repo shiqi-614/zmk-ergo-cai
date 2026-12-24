@@ -1,0 +1,55 @@
+/*
+ * The OLED screen module (ErgoCai.modules oled/0.96inch): an X096-2864KSWPG01-H30 panel, 128 x 64, on its SSD1315
+ * over 4-wire SPI, with its own charge pump. The SSD1315 takes the SSD1306's commands, so Zephyr's ssd1306 driver
+ * runs it; the settings are the panel's datasheet's (precharge 0x22) turned half a turn, as the module lies on
+ * the board, its FFC end toward the board's top edge: no segment remap, COM scan not reversed. Alone it
+ * shows ZMK's built-in status screen; with the e-paper module's shield and screen_detect, the e-paper's screen.
+ * oled_panel is the label screen_detect knows the OLED by, whichever OLED shield is in the build.
+ * The pins below are placeholders: kbplacer sets them in config/<half>.overlay (screen/screen-socket.pins.yaml).
+ */
+
+/* user config can test #ifdef SHIELD_OLED_SSD1315 */
+#define SHIELD_OLED_SSD1315
+
+/ {
+    chosen {
+        zephyr,display = &oled_ssd1315;
+    };
+};
+
+oled_spi: &spi2 {
+    status = "okay";
+    cs-gpios = <&gpio0 8 GPIO_ACTIVE_LOW>;
+
+    oled_panel: oled_ssd1315: ssd1306@0 {
+        compatible = "solomon,ssd1306fb";
+        reg = <0>;
+        spi-max-frequency = <8000000>;
+        data-cmd-gpios = <&gpio0 0 GPIO_ACTIVE_HIGH>;
+        reset-gpios = <&gpio0 1 GPIO_ACTIVE_LOW>;
+        width = <128>;
+        height = <64>;
+        segment-offset = <0>;
+        page-offset = <0>;
+        display-offset = <0>;
+        multiplex-ratio = <63>;
+        prechargep = <0x22>;
+    };
+};
+
+&pinctrl {
+    spi2_default: spi2_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 9)>,
+                    <NRF_PSEL(SPIM_MOSI, 0, 10)>;
+        };
+    };
+
+    spi2_sleep: spi2_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 9)>,
+                    <NRF_PSEL(SPIM_MOSI, 0, 10)>;
+            low-power-enable;
+        };
+    };
+};

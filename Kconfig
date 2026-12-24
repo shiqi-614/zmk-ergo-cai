@@ -74,6 +74,25 @@ config ZMK_POGO_DETECT
 	  With the pogo_detect shield after the joystick and trackball shields: at boot, probe the
 	  mount for a PMW3610 and start that module's devices, which the shield defers.
 
+config ZMK_SCREEN_DETECT
+	bool "Draw on the e-paper or the OLED module in the screen socket, whichever sits in it"
+	default y
+	depends on DT_HAS_ERGOCAI_SCREEN_DETECT_ENABLED
+	depends on DISPLAY && GPIO
+	help
+	  The ergocai,screen-detect display (the screen_detect shield, after the epaper_gdey0213b74
+	  shield and an OLED one, oled_ssd1305 or oled_ssd1315): at boot it resets the module and reads
+	  its BUSY line, starts that module's panel, which the shield defers, and passes everything a
+	  display does on to it; before the keyboard sleeps it holds the module in reset.
+
+config ZMK_SCREEN_DETECT_INIT_PRIORITY
+	int "Init priority of the screen socket's display"
+	default 86
+	depends on ZMK_SCREEN_DETECT
+	help
+	  After the panels' SPI, GPIOs and MIPI DBI and the displays (DISPLAY_INIT_PRIORITY, 85),
+	  before LVGL (APPLICATION level).
+
 config ZMK_POINTER_CONFIG
 	bool "Pointer settings (swap, flip, speed) changed from keys and kept over power-off"
 	default y

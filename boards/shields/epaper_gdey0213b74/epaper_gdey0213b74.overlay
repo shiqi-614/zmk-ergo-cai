@@ -38,7 +38,9 @@
 			width = <250>;
 			height = <122>;
 			busy-gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
-            rotation = <90>;
+			/* 270: the module lies half a turn round on the board, its FFC end toward the board's top edge (the
+			 * 18650 under it in the board's cut-out); a board with the module the other way round takes 90 */
+			rotation = <270>;
 
 			tssv = <0x80>;
 

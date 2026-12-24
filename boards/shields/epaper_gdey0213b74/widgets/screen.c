@@ -12,6 +12,11 @@ LOG_MODULE_REGISTER(epaper_screen, LOG_LEVEL_INF);
 
 static const struct device *display_dev = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
 
+#define SMALL_SCREEN_HEIGHT 100 /* the e-paper is 122 pixels high, the OLED modules 64 (0.96inch) or 32 (2.23inch) */
+#define TINY_SCREEN_HEIGHT 48   /* below this, four lines of 8 pixels */
+
+static lv_font_t small_font; /* unscii 8 with a fallback for the symbols, for the OLED modules */
+
 sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 
 
@@ -48,6 +53,33 @@ void ui_create(struct zmk_widget_screen *widget) {
 
     /* If using canvas-based drawing, cbuf would be used here.
        For now, we use image-based switching in cat_status.c */
+
+    /* 3. An OLED module (with screen_detect): the information alone, lit on black, in unscii 8 (a pixel font: smaller
+       anti-aliased ones lose strokes on a one-bit display) with the LV_SYMBOL_* glyphs, which it has not, from
+       Montserrat 8. 128 x 64 (0.96inch) gives each label a line; 128 x 32 (2.23inch) has four lines of 8 pixels,
+       so the half's role, which does not change, gives way. */
+    lv_coord_t height = lv_display_get_vertical_resolution(lv_obj_get_display(scr));
+    if (height < SMALL_SCREEN_HEIGHT) {
+        small_font = lv_font_unscii_8;
+        small_font.fallback = &lv_font_montserrat_8;
+        if (height < TINY_SCREEN_HEIGHT) {
+            small_font.line_height = 8; /* its glyphs are 8 high; the ninth line is spacing */
+        }
+        lv_obj_add_flag(widget->cat_status.obj, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_style_bg_color(scr, lv_color_black(), 0);
+        lv_obj_set_size(widget->info_panel.obj, LV_PCT(100), LV_PCT(100));
+        lv_obj_set_style_pad_all(widget->info_panel.obj, 0, 0); /* "Role: Peripheral" is 128 wide */
+        lv_obj_set_style_pad_row(widget->info_panel.obj, height < TINY_SCREEN_HEIGHT ? 0 : 3, 0);
+        for (int i = 0; i < INFO_ITEM_COUNT; i++) {
+            lv_obj_set_style_text_font(widget->info_panel.labels[i], &small_font, 0);
+            lv_obj_set_style_text_color(widget->info_panel.labels[i], lv_color_white(), 0);
+        }
+#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+        if (height < TINY_SCREEN_HEIGHT) {
+            lv_obj_add_flag(widget->info_panel.labels[INFO_ITEM_ROLE], LV_OBJ_FLAG_HIDDEN);
+        }
+#endif
+    }
 
     sys_slist_append(&widgets, &widget->node);
 
