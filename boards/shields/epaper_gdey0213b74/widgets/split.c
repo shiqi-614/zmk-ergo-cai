@@ -2,6 +2,7 @@
 #include "info_panel.h"
 #include "cat_status.h"
 
+#include <zephyr/bluetooth/conn.h>
 #include <zephyr/kernel.h>
 #include <zmk/display.h>
 #include <zmk/event_manager.h>
@@ -14,8 +15,27 @@ struct split_status_state {
     bool connected;
 };
 
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+/* central 上 ZMK 不发分体连接的事件 (只有 peripheral 发 zmk_split_peripheral_status_changed):
+ * 本机当 BLE central 的连接就是连上的 peripheral (ZMK 的 split central 也这样认, 主机的连接里本机是 peripheral) */
+static void find_split_peripheral(struct bt_conn *conn, void *data) {
+    struct bt_conn_info info;
+
+    if (bt_conn_get_info(conn, &info) == 0 && info.role == BT_CONN_ROLE_CENTRAL &&
+        info.state == BT_CONN_STATE_CONNECTED) {
+        *(bool *)data = true;
+    }
+}
+#endif
+
 /* 2. 获取分体连接状态 */
 static struct split_status_state split_get_state(const zmk_event_t *eh) {
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    struct split_status_state state = {.connected = false};
+
+    bt_conn_foreach(BT_CONN_TYPE_LE, find_split_peripheral, &state.connected);
+    return state;
+#else
     const struct zmk_split_peripheral_status_changed *ev = 
         as_zmk_split_peripheral_status_changed(eh);
 
@@ -23,6 +43,7 @@ static struct split_status_state split_get_state(const zmk_event_t *eh) {
         /* 如果事件非空则取事件状态，否则判定连接 */
         .connected = ev ? ev->connected : false,
     };
+#endif
 }
 
 /* 3. 界面更新回调 (带 screen->state 脏检查) */
@@ -60,5 +81,17 @@ ZMK_DISPLAY_WIDGET_LISTENER(widget_info_panel_split,
                             split_update_cb, 
                             split_get_state);
 ZMK_SUBSCRIPTION(widget_info_panel_split, zmk_split_peripheral_status_changed);
+
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+/* central: 每条 BLE 连接连上、断开时重新数一遍 */
+static void split_connected(struct bt_conn *conn, uint8_t err) { widget_info_panel_split_cb(NULL); }
+
+static void split_disconnected(struct bt_conn *conn, uint8_t reason) { widget_info_panel_split_cb(NULL); }
+
+BT_CONN_CB_DEFINE(split_conn_callbacks) = {
+    .connected = split_connected,
+    .disconnected = split_disconnected,
+};
+#endif
 
 #endif /* CONFIG_ZMK_SPLIT */

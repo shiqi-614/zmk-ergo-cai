@@ -23,7 +23,6 @@ if(CONFIG_ZMK_DISPLAY AND CONFIG_EPAPER_GDEY0213B74)
     zephyr_library_sources(widgets/info_panel.c)
     zephyr_library_sources(widgets/layer.c)
     zephyr_library_sources(widgets/profile.c)
-    zephyr_library_sources(widgets/role.c)
     zephyr_library_sources(widgets/screen.c)
     zephyr_library_sources(widgets/split.c)
 

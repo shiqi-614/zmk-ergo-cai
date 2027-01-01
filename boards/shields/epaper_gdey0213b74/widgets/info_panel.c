@@ -41,7 +41,7 @@ int zmk_widget_info_panel_init(struct zmk_widget_info_panel *widget, lv_obj_t *p
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT)
     static const char *init_texts[INFO_ITEM_COUNT] = {
-        [INFO_ITEM_ROLE]    = "Role: ---",
+        [INFO_ITEM_ROLE]    = IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL) ? "Role: Central" : "Role: Peripheral",
         [INFO_ITEM_PROFILE] = "Profile: ---",
         [INFO_ITEM_SPLIT]   = "Split: ---",
         [INFO_ITEM_BATTERY] = "Battery: ---",
