@@ -97,6 +97,9 @@ config ZMK_POINTER_CONFIG
 	bool "Pointer settings (swap, flip, speed) changed from keys and kept over power-off"
 	default y
 	depends on DT_HAS_ERGOCAI_INPUT_PROCESSOR_POINTER_CONFIG_ENABLED
+	depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
 	help
 	  The ergocai,input-processor-pointer-config processors (the trackball's, the joystick's) and the
 	  ergocai,behavior-pointer-config keys that change them; ZMK Studio lists the keys by name.
+	  Only the half that runs the keymap knows the layer, and ZMK's input listener runs there too,
+	  so a split's peripheral leaves it out: the keys and the kept settings are the central's.
