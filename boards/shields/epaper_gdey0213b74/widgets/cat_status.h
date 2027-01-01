@@ -28,9 +28,6 @@ struct zmk_widget_cat_status {
 /* Initialization function */
 void zmk_widget_cat_status_init(struct zmk_widget_cat_status *widget, lv_obj_t *parent);
 
-/* Get the LVGL object for the widget */
-lv_obj_t *zmk_widget_cat_status_obj(struct zmk_widget_cat_status *widget);
-
 /* Update the cat's state */
 void zmk_widget_cat_status_set_state(struct zmk_widget_cat_status *widget, cat_state_t new_state);
 void zmk_widget_cat_status_update_from_state(struct zmk_widget_screen *screen);
