@@ -9,12 +9,10 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/byteorder.h>
 #include <zephyr/input/input.h>
-#include <zephyr/input/input.h>
 #include <stdlib.h>
 #include <zephyr/sys/util.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/pm/device.h>
-#include <zephyr/drivers/gpio.h>
 #include <zephyr/dt-bindings/gpio/nordic-nrf-gpio.h>
 
 #include <zephyr/logging/log.h>
@@ -48,7 +46,6 @@ static int analog_input_report_data(const struct device *dev) {
 
     /* 1. 动态供电：采样前拉高 GPIO，硬编码延迟等待电平稳定 */
     if (config->power_gpio.port != NULL) {
-        /* gpio_pin_configure_dt(&config->power_gpio, GPIO_OUTPUT_ACTIVE); */
         gpio_pin_set_dt(&config->power_gpio, 1); // 1 代表 Active (高电平)
 #if POWER_ON_DELAY_MS > 0
         k_msleep(POWER_ON_DELAY_MS);
@@ -227,7 +224,6 @@ static int analog_input_report_data(const struct device *dev) {
 cleanup_power:
     /* 采样结束：断开分压电路供电 */
     if (config->power_gpio.port != NULL) {
-        /* gpio_pin_configure_dt(&config->power_gpio, GPIO_OUTPUT_INACTIVE); */
         gpio_pin_set_dt(&config->power_gpio, 0); // 0 代表 Inactive (低电平)
     }
     return 0;
@@ -244,7 +240,6 @@ static void perform_calibration(const struct device *dev) {
     if (!sum_mv) return;
 
     if (config->power_gpio.port != NULL) {
-        /* gpio_pin_configure_dt(&config->power_gpio, GPIO_OUTPUT_ACTIVE); */
         gpio_pin_set_dt(&config->power_gpio, 1);
         k_msleep(POWER_ON_DELAY_MS);
     }
@@ -277,7 +272,6 @@ static void perform_calibration(const struct device *dev) {
     }
 
     if (config->power_gpio.port != NULL) {
-        /* gpio_pin_configure_dt(&config->power_gpio, GPIO_OUTPUT_INACTIVE); */
         gpio_pin_set_dt(&config->power_gpio, 0);
     }
 
