@@ -17,7 +17,6 @@ struct role_status_state {
 
 /* 2. 获取当前 Role 状态的 Getter 函数 */
 static struct role_status_state role_get_state(const zmk_event_t *eh) {
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
     return (struct role_status_state){
         .is_split = true,
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
@@ -26,29 +25,17 @@ static struct role_status_state role_get_state(const zmk_event_t *eh) {
         .is_central = false,
 #endif
     };
-#else
-    return (struct role_status_state){
-        .is_split = false,
-        .is_central = true,
-    };
-#endif
 }
 
-/* 3. 界面更新 Callback 函数 (带 screen->state 脏检查) */
+/* 3. 界面更新 Callback 函数 */
 static void role_update_cb(struct role_status_state state) {
     struct zmk_widget_screen *screen;
 
     SYS_SLIST_FOR_EACH_CONTAINER(&widgets, screen, node) {
-        /* 1. 脏检查 (Diff Check)：角色与分体模式未改变时直接跳过 */
-        if (screen->state.is_split_connected == state.is_split) {
-            /* 如果 screen_state 后续添加了 is_central 字段，可补充更精准的比对 */
-            // continue; 
-        }
-
-        /* 2. 更新状态缓存 */
+        /* 1. 更新状态缓存 */
         screen->state.is_split_connected = state.is_split;
 
-        /* 3. 格式化 Role 显示文本 */
+        /* 2. 格式化 Role 显示文本 */
         char buf[32];
         if (!state.is_split) {
             snprintf(buf, sizeof(buf), "Role: Solo");
@@ -58,7 +45,7 @@ static void role_update_cb(struct role_status_state state) {
             snprintf(buf, sizeof(buf), "Role: Peripheral");
         }
 
-        /* 4. 更新 screen->info_panel 上的 Role Label (触发墨水屏局部刷新) */
+        /* 3. 更新 screen->info_panel 上的 Role Label (触发墨水屏局部刷新) */
         lv_label_set_text(screen->info_panel.labels[INFO_ITEM_ROLE], buf);
     }
 }
