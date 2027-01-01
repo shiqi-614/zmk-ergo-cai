@@ -37,8 +37,6 @@ struct zmk_widget_info_panel {
 /* Initialization function */
 int zmk_widget_info_panel_init(struct zmk_widget_info_panel *widget, lv_obj_t *parent);
 
-void zmk_widget_info_panel_update_text(struct zmk_widget_info_panel *widget, info_item_t item, const char *text);
-
 /* 导出各个子监听器的初始化接口 */
 void zmk_widget_info_panel_layer_init(void);
 void zmk_widget_info_panel_battery_init(void);

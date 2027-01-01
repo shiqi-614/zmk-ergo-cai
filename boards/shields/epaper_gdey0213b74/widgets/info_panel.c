@@ -11,18 +11,8 @@ LOG_MODULE_DECLARE(epaper_screen, CONFIG_ZMK_LOG_LEVEL);
 #include <zmk/endpoints.h>
 #include <zmk/event_manager.h>
 
-#if IS_ENABLED(CONFIG_NICE_OLED_WIDGET_CENTRAL_SHOW_BATTERY_PERIPHERAL_ALL) ||                     \
-    IS_ENABLED(CONFIG_NICE_OLED_WIDGET_CENTRAL_SHOW_BATTERY_PERIPHERAL_ONLY) ||                    \
-    IS_ENABLED(CONFIG_NICE_OLED_WIDGET_CENTRAL_SHOW_BATTERY_PERIPHERAL_AND_CENTRAL)
-#include <zmk/split/central.h>
-#endif
-
-
-extern void zmk_widget_info_panel_layer_init(void);
 extern void zmk_widget_cat_activity_init(void);
 extern void zmk_widget_info_panel_usb_init(void);
-extern void zmk_widget_info_panel_battery_init(void);
-extern void zmk_widget_info_panel_profile_init(void);
 extern void zmk_widget_info_panel_endpoint_init(void);
 
 /* ==================== Widget 初始化 ==================== */
@@ -75,9 +65,5 @@ int zmk_widget_info_panel_init(struct zmk_widget_info_panel *widget, lv_obj_t *p
 
 
     return 0;
-}
-
-lv_obj_t *zmk_widget_info_panel_obj(struct zmk_widget_info_panel *widget) {
-    return widget->obj;
 }
 
