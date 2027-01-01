@@ -18,8 +18,8 @@
         compatible = "zmk,analog-input";
         sampling-hz = <50>;
 
-        idle-sampling-hz = <5>;      /* 3秒无操作后降频到 10Hz */
-        idle-timeout-ms = <1000>;    /* 3000ms 判定为静止 Idle */
+        idle-sampling-hz = <5>;      /* 1秒无操作后降频到 5Hz */
+        idle-timeout-ms = <1000>;    /* 1000ms 判定为静止 Idle */
         /* power-gpios = <&gpio0 8 (GPIO_ACTIVE_HIGH | NRF_GPIO_DRIVE_H0H1)>; */
 
         /* X 轴子节点 */

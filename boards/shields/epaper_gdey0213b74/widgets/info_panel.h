@@ -20,7 +20,7 @@ typedef enum {
     INFO_ITEM_PROFILE = 0,
     INFO_ITEM_BATTERY,
     INFO_ITEM_LAYER,
-    INFO_ITEM_COUNT // 自动计算项数 (值为 5)
+    INFO_ITEM_COUNT // 自动计算项数 (值为 3)
 } info_item_t;
 
 #endif
