@@ -8,6 +8,7 @@
 # Run it where west builds ZMK: the workspace's own environment, or the zmkfirmware/zmk-build-arm image. The
 # workspace is only read (Zephyr's cache goes to <out dir>/cache).
 set -euo pipefail
+mkdir -p "$3"
 ws=$(realpath "$1") cfg=$(realpath "$2") out=$(realpath "$3")
 repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 base=$(git -C "$repo" rev-parse --verify "$4^{commit}")
@@ -35,7 +36,7 @@ status=0
 for v in "${variants[@]}"; do
   name=${v%%|*}
   for f in zephyr/zephyr.dts zephyr/.config zephyr/zmk.bin zephyr/zmk.hex; do
-    a=$(sha256sum < "$out/$base/$name/$f") b=$(sha256sum < "$out/$head/$name/$f")
+    a=$(shasum -a 256 < "$out/$base/$name/$f") b=$(shasum -a 256 < "$out/$head/$name/$f")
     if [ "$a" = "$b" ]; then echo "same      $name $f ${a%% *}"; else echo "DIFFERENT $name $f ${a%% *} ${b%% *}"; status=1; fi
   done
 done
