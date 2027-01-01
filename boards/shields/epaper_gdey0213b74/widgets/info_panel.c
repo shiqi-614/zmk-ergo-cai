@@ -29,22 +29,17 @@ int zmk_widget_info_panel_init(struct zmk_widget_info_panel *widget, lv_obj_t *p
 
 
 
+    static const char *init_texts[INFO_ITEM_COUNT] = {
 #if IS_ENABLED(CONFIG_ZMK_SPLIT)
-    static const char *init_texts[INFO_ITEM_COUNT] = {
         [INFO_ITEM_ROLE]    = "Role: ---",
+#endif
         [INFO_ITEM_PROFILE] = "Profile: ---",
+#if IS_ENABLED(CONFIG_ZMK_SPLIT)
         [INFO_ITEM_SPLIT]   = "Split: ---",
-        [INFO_ITEM_BATTERY] = "Battery: ---",
-        [INFO_ITEM_LAYER]   = "Layer: 0" 
-    };
-#else
-    static const char *init_texts[INFO_ITEM_COUNT] = {
-        [INFO_ITEM_PROFILE] = "Profile: ---",
+#endif
         [INFO_ITEM_BATTERY] = "Battery: ---",
         [INFO_ITEM_LAYER]   = "Layer: 0"
     };
-
-#endif
     /* 初始化 Label */
     for (int i = 0; i < INFO_ITEM_COUNT; i++) {
         widget->labels[i] = lv_label_create(widget->obj);

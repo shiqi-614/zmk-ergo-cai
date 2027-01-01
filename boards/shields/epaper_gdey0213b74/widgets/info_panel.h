@@ -4,26 +4,19 @@
 #include <zephyr/kernel.h>
 #include <lvgl.h>
 
+/* 信息栏的行，从上到下 */
+typedef enum {
 #if IS_ENABLED(CONFIG_ZMK_SPLIT)
-typedef enum {
-    INFO_ITEM_ROLE = 0,
-    INFO_ITEM_PROFILE,
-    INFO_ITEM_SPLIT,
-    INFO_ITEM_BATTERY,
-    INFO_ITEM_LAYER,
-    INFO_ITEM_COUNT // 自动计算项数 (值为 5)
-} info_item_t;
-
-#else
-
-typedef enum {
-    INFO_ITEM_PROFILE = 0,
-    INFO_ITEM_BATTERY,
-    INFO_ITEM_LAYER,
-    INFO_ITEM_COUNT // 自动计算项数 (值为 3)
-} info_item_t;
-
+    INFO_ITEM_ROLE,
 #endif
+    INFO_ITEM_PROFILE,
+#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+    INFO_ITEM_SPLIT,
+#endif
+    INFO_ITEM_BATTERY,
+    INFO_ITEM_LAYER,
+    INFO_ITEM_COUNT // 自动计算项数 (分体 5，不分体 3)
+} info_item_t;
 
 
 /**
