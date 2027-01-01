@@ -26,10 +26,6 @@ void zmk_widget_cat_status_init(struct zmk_widget_cat_status *widget, lv_obj_t *
     LOG_INF("zmk_widget_cat_status_init done");
 }
 
-lv_obj_t *zmk_widget_cat_status_obj(struct zmk_widget_cat_status *widget) {
-    return widget ? widget->obj : NULL;
-}
-
 void zmk_widget_cat_status_set_state(struct zmk_widget_cat_status *widget, cat_state_t new_state) {
     if (!widget || widget->state == new_state) {
         return;
@@ -97,11 +93,6 @@ void zmk_widget_cat_status_update_from_state(struct zmk_widget_screen *screen) {
 /* ========================================================================= */
 /* 3. 新增：监听休眠与活动状态变更 (Activity/Sleep Events)                   */
 /* ========================================================================= */
-
-/* 本地传递给 Update 函数的状态 payload */
-struct cat_activity_state {
-    bool is_sleeping;
-};
 
 /* 1. get_state 直接返回事件指针或事件结构体 */
 static struct zmk_activity_state_changed cat_activity_get_state(const zmk_event_t *eh) {

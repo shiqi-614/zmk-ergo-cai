@@ -30,12 +30,6 @@ void ui_create(struct zmk_widget_screen *widget) {
     }
 
     memset(&widget->state, 0, sizeof(widget->state));
-    widget->state.battery = 0;
-    widget->state.layer_index = 0;
-    widget->state.profile_index = 0;
-    widget->state.is_bluetooth_connected = false;
-    widget->state.is_split_connected = false;
-    widget->state.is_sleeping = false;
 
     lv_obj_set_style_bg_color(scr, lv_color_white(), 0);
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
@@ -46,13 +40,9 @@ void ui_create(struct zmk_widget_screen *widget) {
     lv_obj_set_pos(widget->info_panel.obj, 0, 0);
 
     /* 2. Initialize Cat Status Widget (Bottom 40%) */
-    /* For simplicity, we'll pass NULL for cbuf as we are using image assets directly */
     zmk_widget_cat_status_init(&widget->cat_status, scr);
     lv_obj_set_size(widget->cat_status.obj, LV_PCT(100), LV_PCT(40));
     lv_obj_set_pos(widget->cat_status.obj, 0, LV_PCT(60));
-
-    /* If using canvas-based drawing, cbuf would be used here.
-       For now, we use image-based switching in cat_status.c */
 
     /* 3. An OLED module (with screen_detect): the information alone, lit on black, in unscii 8 (a pixel font: smaller
        anti-aliased ones lose strokes on a one-bit display) with the LV_SYMBOL_* glyphs, which it has not, from
